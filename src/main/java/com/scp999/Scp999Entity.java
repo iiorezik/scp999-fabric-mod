@@ -241,12 +241,12 @@ public class Scp999Entity extends PathfinderMob {
     // ---------- звуки и прочее ----------
 
     private void speak() {
-        playSound(Scp999Mod.VOICE.get(), 1.0F, 0.9F + random.nextFloat() * 0.2F);
+        playSound(Scp999Mod.VOICE, 1.0F, 0.9F + random.nextFloat() * 0.2F);
     }
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return Scp999Mod.VOICE.get();
+        return Scp999Mod.VOICE;
     }
 
     @Override
@@ -256,12 +256,12 @@ public class Scp999Entity extends PathfinderMob {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return Scp999Mod.VOICE.get();
+        return Scp999Mod.VOICE;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return Scp999Mod.VOICE.get();
+        return Scp999Mod.VOICE;
     }
 
     @Override
