@@ -2,6 +2,7 @@ package com.scp999;
 
 import com.scp999.mixin.RangedAttributeAccessor;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -38,7 +39,7 @@ public class Scp999Mod implements ModInitializer {
         ResourceKey<EntityType<?>> entityKey = ResourceKey.create(Registries.ENTITY_TYPE, id("scp999"));
         SCP999 = Registry.register(BuiltInRegistries.ENTITY_TYPE, entityKey,
                 EntityType.Builder.<Scp999Entity>of(Scp999Entity::new, MobCategory.CREATURE)
-                        .sized(0.9F, 0.85F).clientTrackingRange(10).updateInterval(2).build(entityKey));
+                        .sized(0.75F, 0.8F).fireImmune().clientTrackingRange(10).updateInterval(2).build(entityKey));
         FabricDefaultAttributeRegistry.register(SCP999, Scp999Entity.createAttributes());
 
         VOICE = Registry.register(BuiltInRegistries.SOUND_EVENT, id("voice"),
@@ -48,6 +49,8 @@ public class Scp999Mod implements ModInitializer {
         Item egg = Registry.register(BuiltInRegistries.ITEM, eggKey,
                 new SpawnEggItem(SCP999, new Item.Properties().setId(eggKey)));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> entries.accept(egg));
+
+        ServerTickEvents.END_SERVER_TICK.register(Scp999Spawner::tick);
 
         PayloadTypeRegistry.playC2S().register(ReleasePacket.TYPE, ReleasePacket.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ReleasePacket.TYPE, (packet, context) -> {

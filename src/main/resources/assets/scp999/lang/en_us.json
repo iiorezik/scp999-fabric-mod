@@ -5,5 +5,9 @@
   "message.scp999.pet": "You petted SCP-999 ❤ Health: %s / %s",
   "message.scp999.tickle": "SCP-999 is tickling you! Hee-hee!",
   "message.scp999.heal": "SCP-999 healed you ❤",
-  "message.scp999.carry": "You picked up SCP-999. Shift + right-click to put it down"
+  "message.scp999.carry": "You picked up SCP-999. Shift + right-click to put it down",
+  "message.scp999.appeared": "Something gurgles nearby... Cage: %s %s %s",
+  "message.scp999.bond": "SCP-999 is yours forever ❤",
+  "message.scp999.stay": "SCP-999 is waiting here",
+  "message.scp999.follow": "SCP-999 follows you"
 }

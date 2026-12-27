@@ -5,5 +5,9 @@
   "message.scp999.pet": "Ты погладил SCP-999 ❤ Здоровье: %s / %s",
   "message.scp999.tickle": "SCP-999 щекочет тебя! Хи-хи!",
   "message.scp999.heal": "SCP-999 подлечил тебя ❤",
-  "message.scp999.carry": "Ты взял SCP-999 на руки. Shift + ПКМ, чтобы отпустить"
+  "message.scp999.carry": "Ты взял SCP-999 на руки. Shift + ПКМ, чтобы отпустить",
+  "message.scp999.appeared": "Где-то рядом кто-то булькает... Клетка: %s %s %s",
+  "message.scp999.bond": "SCP-999 теперь с тобой навсегда ❤",
+  "message.scp999.stay": "SCP-999 ждёт здесь",
+  "message.scp999.follow": "SCP-999 идёт за тобой"
 }

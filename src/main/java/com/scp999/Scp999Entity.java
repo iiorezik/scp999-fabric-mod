@@ -1,7 +1,10 @@
 package com.scp999;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -26,12 +29,16 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
+import java.util.UUID;
 
 public class Scp999Entity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> CARRIER =
@@ -43,6 +50,9 @@ public class Scp999Entity extends PathfinderMob {
     private int carriedTicks = 0;
     /** Используется только на клиенте для анимации. */
     public int wiggleTicks = 0;
+    private UUID owner;
+    private boolean staying;
+    private BlockPos cageGate;
 
     public Scp999Entity(EntityType<? extends Scp999Entity> type, Level level) {
         super(type, level);
@@ -66,9 +76,75 @@ public class Scp999Entity extends PathfinderMob {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(2, new FollowPersonGoal());
-        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.7D));
+        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.7D) {
+            @Override
+            public boolean canUse() {
+                return !staying && super.canUse();
+            }
+        });
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+    }
+
+    // ---------- хозяин ----------
+
+    public void setCage(BlockPos gate) {
+        cageGate = gate;
+    }
+
+    private void bond(Player player) {
+        owner = player.getUUID();
+        cageGate = null;
+        particles(ParticleTypes.HEART, this, 12);
+        speak();
+        player.displayClientMessage(Component.translatable("message.scp999.bond"), false);
+    }
+
+    private void checkCage() {
+        BlockState state = level().getBlockState(cageGate);
+        boolean closed = state.getBlock() instanceof FenceGateBlock && !state.getValue(FenceGateBlock.OPEN);
+        if (closed) return;
+        Player player = level().getNearestPlayer(this, 10.0D);
+        if (player != null) bond(player);
+    }
+
+    private Player ownerHere() {
+        return owner == null ? null : level().getPlayerByUUID(owner);
+    }
+
+    /** Как собака: если хозяин далеко, переносимся к нему. */
+    private void teleportToOwner() {
+        Player player = ownerHere();
+        if (player == null || staying || player.isSpectator() || !player.onGround()
+                || distanceToSqr(player) < 144.0D) return;
+        for (int i = 0; i < 20; i++) {
+            BlockPos pos = player.blockPosition().offset(random.nextInt(7) - 3, random.nextInt(3) - 1,
+                    random.nextInt(7) - 3);
+            Vec3 target = Vec3.atBottomCenterOf(pos);
+            if (level().getBlockState(pos.below()).isFaceSturdy(level(), pos.below(), Direction.UP)
+                    && level().getFluidState(pos).isEmpty()
+                    && level().noCollision(this, getDimensions(getPose()).makeBoundingBox(target))) {
+                teleportTo(target.x, target.y, target.z);
+                getNavigation().stop();
+                return;
+            }
+        }
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (owner != null) tag.putUUID("Scp999Owner", owner);
+        tag.putBoolean("Scp999Staying", staying);
+        if (cageGate != null) tag.putLong("Scp999Cage", cageGate.asLong());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        owner = tag.hasUUID("Scp999Owner") ? tag.getUUID("Scp999Owner") : null;
+        staying = tag.getBoolean("Scp999Staying");
+        cageGate = tag.contains("Scp999Cage") ? BlockPos.of(tag.getLong("Scp999Cage")) : null;
     }
 
     // ---------- на руках ----------
@@ -152,6 +228,10 @@ public class Scp999Entity extends PathfinderMob {
             return;
         }
         if (petCooldown > 0) petCooldown--;
+        if (tickCount % 10 == 0 && !isCarried()) {
+            if (cageGate != null) checkCage();
+            else teleportToOwner();
+        }
         if (tickCount % 20 == 0 && getHealth() < getMaxHealth()) heal(5.0F);
         if (socialCooldown > 0) {
             socialCooldown--;
@@ -209,11 +289,30 @@ public class Scp999Entity extends PathfinderMob {
         if (hand != InteractionHand.MAIN_HAND || isCarried()) return InteractionResult.PASS;
 
         if (player.isSecondaryUseActive()) {
-            if (!level().isClientSide && !isCarrying(player)) pickUp(player);
+            if (!level().isClientSide && !isCarrying(player)) {
+                if (owner == null) bond(player);
+                pickUp(player);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        // палка: «жди здесь» / «за мной»
+        if (player.getItemInHand(hand).is(Items.STICK)) {
+            if (!level().isClientSide) {
+                if (owner == null) bond(player);
+                if (player.getUUID().equals(owner)) {
+                    staying = !staying;
+                    getNavigation().stop();
+                    player.displayClientMessage(Component.translatable(
+                            staying ? "message.scp999.stay" : "message.scp999.follow"), true);
+                    speak();
+                }
+            }
             return InteractionResult.SUCCESS;
         }
 
         if (!level().isClientSide && petCooldown == 0) {
+            if (owner == null && cageGate == null) bond(player);
             petCooldown = 20;
             particles(ParticleTypes.HEART, this, 6);
             level().broadcastEntityEvent(this, EVENT_WIGGLE);
@@ -290,14 +389,14 @@ public class Scp999Entity extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            if (isCarried()) return false;
-            target = level().getNearestPlayer(Scp999Entity.this, 16.0D);
+            if (isCarried() || staying) return false;
+            target = owner != null ? ownerHere() : level().getNearestPlayer(Scp999Entity.this, 16.0D);
             return target != null && !target.isSpectator() && distanceToSqr(target) > 4.0D;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return !isCarried() && target != null && target.isAlive() && !target.isSpectator()
+            return !isCarried() && !staying && target != null && target.isAlive() && !target.isSpectator()
                     && distanceToSqr(target) > 2.6D && distanceToSqr(target) < 256.0D;
         }
 
