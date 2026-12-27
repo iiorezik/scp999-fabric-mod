@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "scp999",
+  "version": "1.0.0",
+  "name": "SCP-999",
+  "description": "SCP-999, the tickle monster. Concept: SCP Wiki, CC BY-SA 3.0",
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.scp999.Scp999Mod"],
+    "client": ["com.scp999.client.Scp999Client"]
+  },
+  "mixins": ["scp999.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.4", "java": ">=21", "fabric-api": "*" }
+}

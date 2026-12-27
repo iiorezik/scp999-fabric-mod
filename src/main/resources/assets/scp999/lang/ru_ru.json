@@ -1,0 +1,9 @@
+{
+  "entity.scp999.scp999": "SCP-999",
+  "item.scp999.scp999_spawn_egg": "Яйцо призыва SCP-999",
+  "subtitles.scp999.voice": "SCP-999 булькает",
+  "message.scp999.pet": "Ты погладил SCP-999 ❤ Здоровье: %s / %s",
+  "message.scp999.tickle": "SCP-999 щекочет тебя! Хи-хи!",
+  "message.scp999.heal": "SCP-999 подлечил тебя ❤",
+  "message.scp999.carry": "Ты взял SCP-999 на руки. Shift + ПКМ, чтобы отпустить"
+}

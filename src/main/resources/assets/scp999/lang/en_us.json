@@ -1,0 +1,9 @@
+{
+  "entity.scp999.scp999": "SCP-999",
+  "item.scp999.scp999_spawn_egg": "SCP-999 Spawn Egg",
+  "subtitles.scp999.voice": "SCP-999 gurgles",
+  "message.scp999.pet": "You petted SCP-999 ❤ Health: %s / %s",
+  "message.scp999.tickle": "SCP-999 is tickling you! Hee-hee!",
+  "message.scp999.heal": "SCP-999 healed you ❤",
+  "message.scp999.carry": "You picked up SCP-999. Shift + right-click to put it down"
+}

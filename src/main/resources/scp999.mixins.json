@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "com.scp999.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["RangedAttributeAccessor"],
+  "client": ["MinecraftMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
